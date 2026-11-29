@@ -896,3 +896,9 @@ html[data-scene="city"] .L-fg{background-image:var(--cityfg);background-position
 .fxscene{margin-top:12px}
 .fxp .fxscene .fxs{margin:4px 0 10px}
 .fxseg2{grid-template-columns:repeat(2,1fr)}
+
+/* ===== hero buttons ===== */
+/* centre button = SHOP NOW (class .cta, keeps its existing position/animation); the add-to-cart button for the featured item now sits just above the product thumbnails, bottom right */
+.hero .cta{letter-spacing:.08em}
+.hero .hero-add{position:absolute;right:4%;bottom:calc(6% + clamp(80px,12vw,130px)*4/3 + 14px);z-index:5;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.28);animation:pop .8s .6s both}
+@media (max-width:800px){.hero .hero-add{bottom:calc(6% + 78px*4/3 + 12px);padding:9px 18px;font-size:13px}}
