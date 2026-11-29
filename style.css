@@ -943,3 +943,12 @@ body.adp .pill{background:none!important;color:#000!important;border:1px solid #
 .rs-msg{display:block;width:100%;min-height:190px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:400 14px/1.55 Inter,sans-serif;resize:vertical}
 .rs-msg:focus{border-color:var(--pu);outline-offset:0}
 .adw-scroll>.ad-lines{overflow:clip}
+
+/* tick boxes on the Purchasing rows */
+.ad-row.rs-sel .ad-chk{display:flex;align-items:center}
+.ad-row.prd.rs-sel{grid-template-columns:22px 46px minmax(150px,1.5fr) 110px minmax(130px,1fr) 100px 128px}
+.ad-row.po.rs-sel{grid-template-columns:22px 46px minmax(150px,1.4fr) minmax(110px,1fr) 100px 108px 92px 128px}
+@media (max-width:1000px){
+.ad-row.prd.rs-sel{grid-template-columns:22px 46px minmax(0,1fr) auto;grid-template-areas:"c t n p" "c t s a"}
+.ad-row.po.rs-sel{grid-template-columns:22px 46px minmax(0,1fr) auto;grid-template-areas:"c t n p" "c t u m" "c t q a"}
+.ad-row.rs-sel .ad-chk{grid-area:c}}

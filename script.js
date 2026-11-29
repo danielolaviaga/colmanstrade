@@ -303,7 +303,7 @@ $('#app').innerHTML=`${sh?'<div class="top"><span>Pickup · Delivery · Deals</s
 /* ================= ADMIN WORKSPACE (staff + admin) =================
    A1 core: state, helpers, slide-over panel, undo toast, order status engine, sample data */
 const AS={o:{tab:'active',range:'all',type:'all',sort:'new',q:'',view:'list',n:15,sel:[]},t:{tab:'active',range:'all',sort:'new',q:'',view:'list',n:15,sel:[]},
-inv:{tab:'all',cat:'All',sort:'name',q:'',view:'cards',n:30},po:{tab:'restock',q:'',n:20},sup:{q:''},rec:{tab:'all',range:'all',q:'',n:25},usr:{tab:'all',q:''},cfm:''};
+inv:{tab:'all',cat:'All',sort:'name',q:'',view:'cards',n:30},po:{tab:'restock',q:'',n:20,sel:[]},sup:{q:''},rec:{tab:'all',range:'all',q:'',n:25},usr:{tab:'all',q:''},cfm:''};
 const SK={orders:'o',trade:'t',inventory:'inv',purchasing:'po',suppliers:'sup',records:'rec',users:'usr'},WV={orders:'o',trade:'t'},KIND={o:'retail',t:'trade'};
 const SC={Pending:'warn',Processing:'info',Ready:'ok',Completed:'mute',Cancelled:'bad',Ordered:'info',Received:'ok'},
 NXT={Pending:'Processing',Processing:'Ready',Ready:'Completed'},ACT=['Pending','Processing','Ready'],
@@ -519,11 +519,11 @@ function lowPool(){const k=AS.po.q.trim().toLowerCase();return S.products.filter
 function poRow(p){const pr=prod(p.p);return `<div class="ad-row po" data-open="po:${p.id}" tabindex="0" role="button" aria-label="Open ${p.id}"><span class="tile mini ad-th1">${pr?pic(pr):'📦'}</span><div class="ad-who"><b>${esc(pname(p.p))}</b><small>${p.id} · ${fmt(p.ts)}</small></div><div class="ad-sup">${esc(sname(p.s)||'—')}</div><div class="ad-qc">${p.q} × ${peso(p.cost)}</div><b class="ad-amt">${peso(p.q*p.cost)}</b>${pill(p.status)}<div class="ad-act">${p.status==='Ordered'?`<button class="btn sm" onclick="adRecv('${p.id}')">Mark received</button>`:''}</div></div>`}
 function poPage(){return adph('Purchasing','Order stock from suppliers and receive it when it arrives.',`<button class="btn ghost" onclick="rsOpen()">Send restock list</button><button class="btn" onclick="adOpen('npo')">＋ New purchase order</button>`)+`<div id="adtabs">${poTabs()}</div><div id="adtool"><div class="ad-bar"><label class="ad-search"><span class="sr">Search</span>${SRCH}<input type="search" placeholder="Search product, supplier or order no." value="${esc(AS.po.q)}" oninput="adPQ(this.value)" autocomplete="off"></label></div></div><div id="adres">${poRes()}</div>`}
 function poTabs(){const s=AS.po,p=poPool();return `<div class="ad-tabs">${[['restock','Needs restocking',lowPool().length],['open','On order',p.filter(x=>poTab('open',x)).length],['received','Received',p.filter(x=>poTab('received',x)).length],['cancelled','Cancelled',p.filter(x=>poTab('cancelled',x)).length],['all','All orders',p.length]].map(([k,l,n])=>`<button aria-pressed="${s.tab===k}" onclick="adPT('${k}')">${l}<span class="n">${n}</span></button>`).join('')}</div>`}
-function poRes(){const s=AS.po;if(s.tab==='restock'){const r=lowPool();return r.length?`<div class="ad-sum"><span>${pl(r.length,'item')} at or below the reorder level. Press Reorder to start a purchase order.</span><button class="btn sm" onclick="rsOpen()">Send list to supplier</button></div><div class="ad-list">${r.map(prRow).join('')}</div>`:`<div class="card ad-empty"><span class="ic big">${ICO('📦')}</span><b>Nothing to restock</b><span>Every item is above its reorder level.</span></div>`}
+function poRes(){const s=AS.po;if(s.tab==='restock'){const r=lowPool();return r.length?`${poSum(pl(r.length,'item')+' at or below the reorder level. Tick the ones to send, or press Reorder to record a purchase order.',1)}<div class="ad-list">${r.map(poPrRow).join('')}</div>`:`<div class="card ad-empty"><span class="ic big">${ICO('📦')}</span><b>Nothing to restock</b><span>Every item is above its reorder level.</span></div>`}
 const r=poPool().filter(p=>poTab(s.tab,p)).sort((a,b)=>b.ts-a.ts),show=r.slice(0,s.n);
-return r.length?`<div class="ad-sum"><span>Showing ${show.length} of ${pl(r.length,'purchase order')}</span></div><div class="ad-list">${show.map(poRow).join('')}${r.length>show.length?`<button class="ad-more-btn" onclick="AS.po.n+=20;set_('adres',poRes())">Show more</button>`:''}</div>`:`<div class="card ad-empty"><span class="ic big">${ICO('🚚')}</span><b>No purchase orders here</b><span>${s.q.trim()?'Try another word.':'Orders you place with suppliers will show up here.'}</span><button class="btn sm" onclick="adOpen('npo')">New purchase order</button></div>`}
+return r.length?`${poSum('Showing '+show.length+' of '+pl(r.length,'purchase order'))}<div class="ad-list">${show.map(poRowS).join('')}${r.length>show.length?`<button class="ad-more-btn" onclick="AS.po.n+=20;set_('adres',poRes())">Show more</button>`:''}</div>`:`<div class="card ad-empty"><span class="ic big">${ICO('🚚')}</span><b>No purchase orders here</b><span>${s.q.trim()?'Try another word.':'Orders you place with suppliers will show up here.'}</span><button class="btn sm" onclick="adOpen('npo')">New purchase order</button></div>`}
 function poRefresh(){set_('adtabs',poTabs());set_('adres',poRes())}
-function adPT(k){AS.po.tab=k;AS.po.n=20;poRefresh()}
+function adPT(k){AS.po.tab=k;AS.po.n=20;AS.po.sel=[];poRefresh();rsBar()}
 function adPQ(v){AS.po.q=v;AS.po.n=20;poRefresh()}
 function adRecv(id){const o=S.purchases.find(p=>p.id===id);if(!o||o.status!=='Ordered')return;const pr=prod(o.p);o.status='Received';o.rts=Date.now();if(pr)pr.stock+=o.q;save();
 adNote(`${id} received. ${pr?pr.name+' is now '+pr.stock+' in stock.':''}`,()=>{o.status='Ordered';delete o.rts;if(pr)pr.stock=Math.max(0,pr.stock-o.q);save();adRefresh();adNote('Receipt undone.')});adRefresh()}
@@ -543,23 +543,24 @@ function rsOpen(ex,from){ex=ex||{};const cnt={};
 S.products.filter(p=>p.stock<=p.min).forEach(p=>{const l=lastPO(p.id);if(l)cnt[l.s]=(cnt[l.s]||0)+1});
 const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
 RS={s:ex.s||top||(S.suppliers[0]||{}).id||'',lines:[],fixed:0,edited:0,msg:''};
-if(ex.lines){RS.lines=ex.lines;RS.fixed=1}else RS.lines=rsBuild(RS.s);
+if(ex.lines){RS.lines=ex.lines;RS.fixed=1;RS.lines.forEach(x=>{if(x.s)x.on=x.s===RS.s})}else RS.lines=rsBuild(RS.s);
 adOpen('rsl','',{},from)}
 const rsSup=()=>S.suppliers.find(s=>s.id===RS.s)||{},
 rsPick=()=>RS.lines.filter(x=>x.on&&x.q>0&&prod(x.p));
 function rsText(){const L=rsPick();if(!L.length)return'';const s=rsSup(),who=me().name,first=(s.contact||s.name||'').trim().split(/\s+/)[0];
-return `Hi ${first||'there'},\n\nThis is ${who} from Colmans. We would like to order:\n\n${L.map((x,i)=>`${i+1}. ${prod(x.p).name} - ${x.q} pcs`).join('\n')}\n\nPlease reply with the price, availability and when you can deliver. Thank you!\n\n${who}\nColmans`}
+return `Hi ${first||'there'},\n\nThis is ${who} from Colmans. We would like to order:\n\n${L.map((x,i)=>`${i+1}. ${prod(x.p).name} - ${x.q} pcs${x.ref?' ('+x.ref+')':''}`).join('\n')}\n\nPlease reply with the price, availability and when you can deliver. Thank you!\n\n${who}\nColmans`}
 function rsCon(){const s=rsSup();return `<span>${s.email?esc(s.email):'No email saved'} · ${s.phone?esc(s.phone):'No phone saved'}</span>${s.email&&s.phone?'':`<button type="button" class="lnk" onclick="adOpen('sup','${s.id}',{},true)">Add contact details</button>`}`}
-function rsRows(){return RS.lines.length?RS.lines.map((x,i)=>{const p=prod(x.p);if(!p)return'';const inc=incoming(p.id),l=lastPO(p.id),oth=l&&l.s!==RS.s&&sname(l.s);
-return `<div class="ad-li static rs-li"><label class="ad-chk" title="Include"><input type="checkbox" ${x.on?'checked':''} onchange="rsTog(${i},this.checked)" aria-label="Include ${esc(p.name)}"></label><div class="grow"><b>${esc(p.name)}</b><small>${p.stock} left · reorder at ${p.min}${inc?' · +'+inc+' on the way':''}${oth?' · usually from '+esc(oth):''}</small></div><input class="rs-q" type="number" min="1" value="${x.q}" oninput="rsQty(${i},this.value)" aria-label="Quantity of ${esc(p.name)}"></div>`}).join(''):'<p class="mute" style="padding:12px;margin:0">Nothing is below its reorder level. Add a product below.</p>'}
+function rsRows(){return RS.lines.length?RS.lines.map((x,i)=>{const p=prod(x.p);if(!p)return'';const inc=incoming(p.id),l=lastPO(p.id),oth=x.s?(x.s!==RS.s&&sname(x.s)):(l&&l.s!==RS.s&&sname(l.s));
+return `<div class="ad-li static rs-li"><label class="ad-chk" title="Include"><input type="checkbox" ${x.on?'checked':''} onchange="rsTog(${i},this.checked)" aria-label="Include ${esc(p.name)}"></label><div class="grow"><b>${esc(p.name)}</b><small>${p.stock} left · reorder at ${p.min}${x.ref?' · '+x.ref:(inc?' · +'+inc+' on the way':'')}${oth?(x.s?' · ordered from ':' · usually from ')+esc(oth):''}</small></div><input class="rs-q" type="number" min="1" value="${x.q}" oninput="rsQty(${i},this.value)" aria-label="Quantity of ${esc(p.name)}"></div>`}).join(''):'<p class="mute" style="padding:12px;margin:0">Nothing is below its reorder level. Add a product below.</p>'}
 function rsAddSel(){const have=new Set(RS.lines.map(x=>x.p)),r=S.products.filter(p=>!have.has(p.id));return r.length?`<label class="ad-f">Add another product<select onchange="rsAdd(this.value)"><option value="">Choose a product…</option>${opt(r,p=>[p.id,p.name])}</select></label>`:''}
 function rsCnt(){const n=rsPick().length,t=RS.edited?RS.msg:rsText();return (n?pl(n,'item')+' in the list':'Tick at least one item')+(t?' · '+t.length+' characters':'')+(RS.edited?'. You edited the message by hand. <button type="button" class="lnk" onclick="rsReset()">Rebuild from the list</button>':'.')}
 function rsUpd(){const t=document.getElementById('rsmsg');if(t&&!RS.edited)t.value=rsText();set_('rscnt',rsCnt())}
-function rsRedo(){set_('rslist',rsRows());set_('rsadd',rsAddSel());rsUpd()}
+function rsNote(){const n=RS.lines.filter(x=>x.s&&x.s!==RS.s&&prod(x.p)).length;return n?pl(n,'selected order')+(n===1?' belongs':' belong')+' to another supplier, so '+(n===1?'it is':'they are')+' unticked. Switch the supplier to send '+(n===1?'it':'them')+' separately.':''}
+function rsRedo(){set_('rslist',rsRows());set_('rsadd',rsAddSel());set_('rsnote',rsNote());rsUpd()}
 function rsTog(i,on){if(RS.lines[i]){RS.lines[i].on=!!on;rsUpd()}}
 function rsQty(i,v){if(RS.lines[i]){RS.lines[i].q=Math.max(0,Math.floor(+v)||0);rsUpd()}}
 function rsAdd(pid){const p=prod(pid);if(!p)return;RS.lines.push({p:pid,q:Math.max(1,sugg(p)),on:1});rsRedo()}
-function rsSupPick(v){RS.s=v;RS.edited=0;if(!RS.fixed)RS.lines=rsBuild(v);set_('rscon',rsCon());rsRedo()}
+function rsSupPick(v){RS.s=v;RS.edited=0;if(RS.fixed)RS.lines.forEach(x=>{if(x.s)x.on=x.s===v});else RS.lines=rsBuild(v);set_('rscon',rsCon());rsRedo()}
 function rsReset(){RS.edited=0;rsUpd()}
 const rsGet=()=>{const t=document.getElementById('rsmsg');return t?t.value.trim():''};
 async function rsCopy(quiet){const t=rsGet();if(!rsPick().length||!t)return adNote('Tick at least one item first.');let ok=0;
@@ -576,10 +577,35 @@ adNote(num?'Opening your messages app. Press Send there.':'Opening your messages
 DR.rsl=()=>{if(!S.suppliers.length)return{k:'Purchasing',title:'Send restock list',body:`<p class="note">Add a supplier first, then you can send them your list.</p><button class="btn" onclick="adOpen('nsup')">Add a supplier</button>`};
 const body=`<p class="rs-intro">Choose a supplier and the items. The message is written for you. Email and text open your own app with the list filled in, and you press Send there. Copy lets you paste it anywhere.</p>
 <label class="ad-f">Supplier<select onchange="rsSupPick(this.value)">${opt(S.suppliers,s=>[s.id,s.name],RS.s)}</select></label><div class="rs-con" id="rscon">${rsCon()}</div>
-<div class="ad-sec">Items</div><div class="ad-lines" id="rslist">${rsRows()}</div><div id="rsadd">${rsAddSel()}</div>
+<div class="ad-sec">Items</div><div class="ad-lines" id="rslist">${rsRows()}</div><p class="ad-hint" id="rsnote">${rsNote()}</p><div id="rsadd">${rsAddSel()}</div>
 <div class="ad-sec">Message</div><textarea id="rsmsg" class="rs-msg" rows="11" oninput="RS.edited=1;RS.msg=this.value;set_('rscnt',rsCnt())" aria-label="Message to the supplier">${esc(RS.edited?RS.msg:rsText())}</textarea><p class="ad-hint" id="rscnt">${rsCnt()}</p><p class="ad-hint">On a computer, Text message may not open anything. Use Copy, then paste the list into your phone or messaging app.</p>`;
 const foot=`<button class="btn grow" onclick="rsSend('mail')">Email</button><button class="btn grow" onclick="rsSend('sms')">Text message</button><button class="btn ghost grow" onclick="rsCopy()">Copy</button>`;
 return{k:'Purchasing',title:'Send restock list',body,foot}};
+
+/* ---------- Purchasing page: tick several items or orders, send them in one message ---------- */
+const rsbulk=document.createElement('div');rsbulk.id='rs-bulk';rsbulk.className='ad-bulk';rsbulk.hidden=true;rsbulk.setAttribute('role','region');rsbulk.setAttribute('aria-label','Selected for supplier');document.body.appendChild(rsbulk);
+function rsBar(){const n=view==='purchasing'?AS.po.sel.length:0;
+if(!n){rsbulk.hidden=true;rsbulk.innerHTML='';if(view==='purchasing')document.body.classList.remove('bulk');return}
+document.body.classList.add('bulk');rsbulk.hidden=false;rsbulk.innerHTML=`<b>${n} selected</b><button class="btn sm" onclick="poSend()">Send to supplier</button><button class="x" onclick="poSelClr()">Clear</button>`}
+{const f=adBulk;adBulk=function(){f();rsBar()}}
+function poShown(){const s=AS.po;if(s.tab==='restock')return lowPool().map(p=>p.id);return poPool().filter(p=>poTab(s.tab,p)).sort((a,b)=>b.ts-a.ts).slice(0,s.n).map(p=>p.id)}
+function poSum(span,btn){const ids=poShown(),n=AS.po.sel.filter(x=>ids.includes(x)).length;
+return `<div class="ad-sum"><label><input type="checkbox" data-pall ${ids.length&&n===ids.length?'checked':''} onchange="poSelAll(this.checked)">Select all</label><span>${span}</span>${btn?'<button class="btn sm ghost" onclick="rsOpen()">Send list to supplier</button>':''}</div>`}
+const rsChk=(id,on,t)=>`<label class="ad-chk" title="Select"><input type="checkbox" data-psel="${id}" ${on?'checked':''} aria-label="Select ${esc(t)}"></label>`;
+function poTick(h,cls,id,t){const on=AS.po.sel.includes(id);return h.replace('class="ad-row '+cls+'"','class="ad-row '+cls+' rs-sel'+(on?' sel':'')+'"').replace(/^<div[^>]*>/,m=>m+rsChk(id,on,t))}
+const poPrRow=p=>poTick(prRow(p),'prd',p.id,p.name),poRowS=p=>poTick(poRow(p),'po',p.id,p.id+' '+pname(p.p));
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-psel]');if(c)poSel(c.dataset.psel,c.checked)});
+function poSel(id,on){const s=AS.po;s.sel=on?[...new Set([...s.sel,id])]:s.sel.filter(x=>x!==id);
+const c=document.querySelector(`[data-psel="${id}"]`),r=c&&c.closest('.ad-row');r&&r.classList.toggle('sel',on);
+const a=document.querySelector('[data-pall]'),ids=poShown();if(a)a.checked=ids.length>0&&ids.every(x=>s.sel.includes(x));rsBar()}
+function poSelAll(on){AS.po.sel=on?poShown():[];set_('adres',poRes());rsBar()}
+function poSelClr(){AS.po.sel=[];set_('adres',poRes());rsBar()}
+const rsTop=ids=>{const c={};ids.forEach(i=>{if(i)c[i]=(c[i]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]};
+function poSend(){const s=AS.po;
+if(s.tab==='restock'){const ps=s.sel.map(id=>prod(id)).filter(Boolean);if(!ps.length)return rsOpen();
+return rsOpen({s:rsTop(ps.map(p=>(lastPO(p.id)||{}).s)),lines:ps.map(p=>({p:p.id,q:Math.max(1,sugg(p)),on:1}))})}
+const os=s.sel.map(id=>S.purchases.find(x=>x.id===id)).filter(Boolean);if(!os.length)return rsOpen();
+rsOpen({s:rsTop(os.map(o=>o.s)),lines:os.map(o=>({p:o.p,q:o.q,on:1,s:o.s,ref:o.id}))})}
 
 /* suppliers */
 function supPage(){return adph('Suppliers','The businesses you buy stock from, what you bought and who to call.',`<button class="btn" onclick="adOpen('nsup')">＋ Add supplier</button>`)+supSlider()+`<div class="ad-bar"><label class="ad-search"><span class="sr">Search</span>${SRCH}<input type="search" placeholder="Search suppliers" value="${esc(AS.sup.q)}" oninput="AS.sup.q=this.value;set_('adres',supRes())" autocomplete="off"></label></div><div id="adres">${supRes()}</div>`}
@@ -677,7 +703,7 @@ mine:['A new order starts as Pending.','Staff move it to Processing, then Ready 
 orders:['The tabs split orders by stage. "Needs action" is everything not yet completed.','Search by order number, customer or item. Narrow by date, or change the sort.','Click an order to see its items and history. The red button moves it to the next stage.','Tick several orders to move them together. Use Undo if you tap the wrong one.'],
 inventory:['Click a product to open it. Fix the count, restock it or edit its price there.','Low stock means the item reached its reorder level. Press Reorder to start a purchase order.','Switch between List and Cards. Filter by category or stock level.'],
 suppliers:['Click a supplier to see what you bought from them and their contact details.','Press New purchase order on a card to start an order with that supplier.'],
-purchasing:['Needs restocking lists items at or below their reorder level. Press Reorder to order them.','On order shows deliveries still to come. Press Mark received when the goods arrive. Stock goes up automatically.','Click any order to see the details or cancel it.','Press Send restock list to email or text a supplier what you need, or copy the list and paste it anywhere.'],
+purchasing:['Needs restocking lists items at or below their reorder level. Press Reorder to order them.','On order shows deliveries still to come. Press Mark received when the goods arrive. Stock goes up automatically.','Click any order to see the details or cancel it.','Press Send restock list to email or text a supplier what you need, or copy the list and paste it anywhere. Tick several items or orders first to send them in one message.'],
 trade:['Wholesale means selling in bulk to another business at a discount.','Press New wholesale order, fill in the business, product, quantity and discount.','Process wholesale orders the same way as customer orders.'],
 records:['Money in is customer and wholesale sales. Money out is supplier purchases.','Search, filter by date or type, then press Download CSV to save the list.','Click a record to open the order or purchase behind it.'],
 users:['Customers can shop and track their orders.','Staff manage orders, stock and purchasing.','Admins can do everything, including managing users. Click a user to change their role or password.']};
