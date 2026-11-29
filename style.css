@@ -931,3 +931,15 @@ body.adp .ad-who2,body.adp .ad-tot,body.adp .steps,body.adp .ad-log li{break-ins
 body.adp .ad-sec{break-after:avoid;page-break-after:avoid}
 body.adp .pill{background:none!important;color:#000!important;border:1px solid #000}
 }
+
+/* send restock list to supplier */
+.rs-intro{margin:0;font-size:13.5px;line-height:1.5;color:var(--mute)}
+.rs-con{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;margin:-6px 0 0;font-size:12.5px;color:var(--mute)}
+.rs-con .lnk{margin:0;font-size:12.5px}
+.ad-hint .lnk{margin:0;font-size:inherit}
+.rs-li{cursor:default}
+.rs-li .ad-chk{display:flex;align-items:center}
+.rs-q{width:78px;flex:none;padding:8px 10px;border-radius:99px;text-align:center;font-size:15px}
+.rs-msg{display:block;width:100%;min-height:190px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:400 14px/1.55 Inter,sans-serif;resize:vertical}
+.rs-msg:focus{border-color:var(--pu);outline-offset:0}
+.adw-scroll>.ad-lines{overflow:clip}
