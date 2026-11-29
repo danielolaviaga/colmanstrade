@@ -35,6 +35,25 @@ const api={
 apply();
 return api})();
 
+/* ===== hero scene (Settings > Hero scene) ===== */
+/* "mountains" is the original hero, "city" swaps in the skyline layers (style.css, data-scene on <html>). Saved in this browser (cm-scene). */
+window.SCENE=(()=>{
+const KEY='cm-scene',OK=['mountains','city'],root=document.documentElement,subs=[];
+let v='mountains';
+try{const r=localStorage.getItem(KEY);if(OK.includes(r))v=r}catch(e){}
+root.setAttribute('data-scene',v);
+return{
+  names:OK,
+  get:()=>v,
+  set(n){if(!OK.includes(n)||n===v)return;v=n;try{localStorage.setItem(KEY,v)}catch(e){}
+    root.setAttribute('data-scene',v);
+    /* replay the hero entrance so the new scenery eases in */
+    const h=document.getElementById('hero');
+    if(h)['.L-bg','.L-fg'].forEach(q=>{const e=h.querySelector(q);if(e){e.style.animation='none';void e.offsetWidth;e.style.animation=''}});
+    try{dispatchEvent(new Event('cm-scene'))}catch(e){}
+    subs.forEach(f=>{try{f(v)}catch(e){}})},
+  subscribe:f=>{subs.push(f)}}})();
+
 /* ===== script 1: main-1 ===== */
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
 peso=n=>'₱'+(+n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2}),
@@ -729,10 +748,10 @@ const app=document.getElementById('app');if(app){new MutationObserver(run).obser
 document.addEventListener('click',e=>{const b=e.target.closest('.sws button[data-sw]');if(!b||b.getAttribute('aria-current')==='true')return;const p=prod(b.dataset.sw),c=b.closest('.card.prod');if(!p||!c)return;VSEL[p.grp]=p.id;c.outerHTML=cardH(p);const n=document.querySelector('.card.prod[data-pid="'+p.id+'"] .sws [aria-current]');n&&n.focus({preventScroll:true})},true);
 
 /* ===== script 12: wordfit ===== */
-(()=>{const PROF=[0.462,0.462,0.443,0.449,0.45,0.451,0.466,0.484,0.488,0.48,0.468,0.469,0.477,0.483,0.46,0.472,0.466,0.44,0.432,0.42,0.396,0.432,0.429,0.457,0.454,0.417,0.429,0.432,0.462,0.462,0.443,0.449,0.45,0.451,0.468,0.486,0.488,0.48,0.466,0.472,0.472,0.468,0.427,0.409,0.347,0.348,0.376,0.391,0.401,0.416,0.429,0.455,0.457,0.46,0.46,0.398,0.344,0.31,0.324,0.318,0.343,0.381,0.381,0.373],IW=2300,IH=729,PE=.6,MARGIN=24;let last=null,tm=0;
+(()=>{const PROFS={mountains:{P:[0.462,0.462,0.443,0.449,0.45,0.451,0.466,0.484,0.488,0.48,0.468,0.469,0.477,0.483,0.46,0.472,0.466,0.44,0.432,0.42,0.396,0.432,0.429,0.457,0.454,0.417,0.429,0.432,0.462,0.462,0.443,0.449,0.45,0.451,0.468,0.486,0.488,0.48,0.466,0.472,0.472,0.468,0.427,0.409,0.347,0.348,0.376,0.391,0.401,0.416,0.429,0.455,0.457,0.46,0.46,0.398,0.344,0.31,0.324,0.318,0.343,0.381,0.381,0.373],W:2300,H:729},city:{P:[0.668,0.674,0.769,0.651,0.651,0.651,0.605,0.605,0.605,0.697,0.711,0.711,0.712,0.681,0.681,0.767,0.749,0.75,0.57,0.569,0.681,0.761,0.778,0.61,0.392,0.316,0.299,0.359,0.651,0.65,0.649,0.331,0.51,0.674,0.675,0.713,0.732,0.645,0.611,0.787,0.766,0.707,0.666,0.642,0.507,0.551,0.754,0.873,0.775,0.774,0.772,0.774,0.778,0.777,0.72,0.433,0.336,0.381,0.693,0.776,0.659,0.659,0.612,0.612],W:1670,H:668}},PE=.6,MARGIN=24;let last=null,tm=0;
 const tw=t=>{const r=document.createRange();r.selectNodeContents(t);return r.getBoundingClientRect()};
 function fitW(h){const t=h&&h.querySelector('.t1');if(!t)return;h.style.removeProperty('--tfs');const w=tw(t).width,room=h.clientWidth*.9;if(w>room)h.style.setProperty('--tfs',(room/w).toFixed(3))}
-function measure(){const h=document.getElementById('hero');if(!h)return;const t=h.querySelector('.t1'),fg=h.querySelector('.L-fg');if(!t||!fg)return;fitW(h);
+function measure(){const Z=PROFS[window.SCENE&&SCENE.get()==='city'?'city':'mountains'],PROF=Z.P,IW=Z.W,IH=Z.H,h=document.getElementById('hero');if(!h)return;const t=h.querySelector('.t1'),fg=h.querySelector('.L-fg');if(!t||!fg)return;fitW(h);
 const pv=h.style.getPropertyValue('--p'),qv=h.style.getPropertyValue('--q');h.style.setProperty('--p',PE);h.style.setProperty('--q',0);
 const hr=h.getBoundingClientRect(),fr=fg.getBoundingClientRect(),W0=fg.offsetWidth,H0=fg.offsetHeight,s=fr.height/H0,sc=Math.max(W0/IW,H0/IH),iw=IW*sc,ih=IH*sc,px=(parseFloat(getComputedStyle(fg).backgroundPositionX)||50)/100,ox=(W0-iw)*px,tr=tw(t);
 const x0=(tr.left-fr.left)/s,x1=(tr.right-fr.left)/s;let m=0;for(let x=Math.max(0,x0);x<=Math.min(W0,x1);x+=Math.max(2,W0/60)){m=Math.max(m,PROF[Math.min(PROF.length-1,Math.max(0,Math.floor((x-ox)/iw*PROF.length)))])}
@@ -742,7 +761,7 @@ if(pv)h.style.setProperty('--p',pv);else h.style.removeProperty('--p');if(qv)h.s
 const hi=h.querySelector('#heroIn')||document.getElementById('heroIn');if(hi&&!hi._wf){hi._wf=1;new MutationObserver(()=>fitW(h)).observe(hi,{childList:true,subtree:true})}}
 const sched=d=>{clearTimeout(tm);tm=setTimeout(measure,d)};
 const app=document.getElementById('app');if(app)new MutationObserver(()=>{const h=document.getElementById('hero');if(h!==last){last=h;if(h)sched(1900)}}).observe(app,{childList:true});
-addEventListener('resize',()=>sched(150));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>sched(300));addEventListener('load',()=>sched(1900));
+addEventListener('resize',()=>sched(150));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>sched(300));addEventListener('load',()=>sched(1900));addEventListener('cm-scene',()=>sched(60));
 })();
 
 /* ===== script 13: doors ===== */
@@ -973,6 +992,7 @@ const build=()=>{
   p.innerHTML=`<div class="fxh"><b id="fxt">Display &amp; effects</b><button type="button" class="fxx" data-fxc aria-label="Close settings">×</button></div>
 <p class="fxs">Turn graphics and effects down if the site feels slow or busy. Saved on this device.</p>
 <div class="fxseg" role="group" aria-label="Quick presets">${PRE.map(([k,t,d])=>`<button type="button" data-fxp="${k}" aria-pressed="false"><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+<div class="fxscene"><div class="fxdh"><b>Hero scene</b></div><p class="fxs">Pick the scenery behind the home page title. Saved on this device.</p><div class="fxseg fxseg2" role="group" aria-label="Hero scene"><button type="button" data-fxscene="mountains" aria-pressed="false"><b>Mountains</b><small>Snowy peaks</small></button><button type="button" data-fxscene="city" aria-pressed="false"><b>City</b><small>Skyline</small></button></div></div>
 <div class="fxlist">${ROWS.map(([k,t,d])=>`<label class="fxrow"><span class="fxl"><b>${t}</b><small>${d}</small></span><input type="checkbox" role="switch" data-fxk="${k}"><i class="fxsw" aria-hidden="true"></i></label>`).join('')}</div>
 <div class="fxf"><span data-fxs></span><button type="button" data-fxr>Reset to Full</button></div>
 <div class="fxdemo" data-fxdemo>
@@ -983,7 +1003,8 @@ const build=()=>{
 </div>`;
   document.body.appendChild(p);
   p.addEventListener('click',e=>{
-    const t=e.target.closest('[data-fxp],[data-fxr],[data-fxc],[data-demo],[data-demorm]');if(!t)return;
+    const t=e.target.closest('[data-fxp],[data-fxr],[data-fxc],[data-demo],[data-demorm],[data-fxscene]');if(!t)return;
+    if(t.dataset.fxscene){SCENE.set(t.dataset.fxscene);return}
     if(t.dataset.demo){demoAdd(+t.dataset.demo);return}
     if(t.hasAttribute('data-demorm')){demoRm();return}
     if(t.dataset.fxp)FX.preset(t.dataset.fxp);
@@ -996,6 +1017,7 @@ const sync=()=>{
   const s=FX.get(),cur=FX.current();
   p.querySelectorAll('[data-fxk]').forEach(i=>{i.checked=!!s[i.dataset.fxk]});
   p.querySelectorAll('[data-fxp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fxp===cur?'true':'false'));
+  p.querySelectorAll('[data-fxscene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fxscene===SCENE.get()?'true':'false'));
   p.querySelector('[data-fxs]').textContent=cur==='custom'?'Custom mix':cur[0].toUpperCase()+cur.slice(1)+' preset';
   demoSync();
 };
@@ -1021,6 +1043,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.stopPropaga
 document.addEventListener('pointerdown',e=>{if(open&&!e.target.closest('#fxp,.fxbtn'))close(false)},true);
 addEventListener('resize',place);
 addEventListener('scroll',place,{passive:true,capture:true});
+SCENE.subscribe(sync);
 FX.subscribe(s=>{
   sync();
   /* switching Mouse effects off: put back anything the cursor had moved */
