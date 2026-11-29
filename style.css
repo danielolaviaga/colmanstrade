@@ -534,12 +534,12 @@ html main .pz-host.dash-hero{flex-direction:column;align-items:flex-start;justif
 /* shapes from the reference: notch + badge, rounded bottom over a silver strip */
 html:root{--grain:none}
 footer.ft{background:#050505}
-.pz-sl.l{background:radial-gradient(58% 100% at 68% 40%,#fff,transparent 72%),linear-gradient(115deg,hsl(var(--h) var(--s) 90%),hsl(var(--h) var(--s) 72%))}
-.pz-sl.l .pz-word{color:rgba(0,0,0,.05);-webkit-text-stroke:2px rgba(0,0,0,.28)}
+/* watch slide: gray gradient (was near-white, which made the white banner text unreadable); buttons, dots and text use the default light-on-dark styles */
+.pz-sl.l{background:radial-gradient(58% 100% at 70% 42%,hsl(var(--h) var(--s) 62%),transparent 74%),linear-gradient(115deg,hsl(var(--h) var(--s) 34%),hsl(var(--h) var(--s) 14%))}
+.pz-sl.l .pz-word{color:rgba(255,255,255,.08);-webkit-text-stroke:2px rgba(255,255,255,.4)}
 .pz-sl.l .pz-chip{background:#fff;color:#111;border-color:rgba(0,0,0,.25)}.pz-sl.l .pz-chip::before{background:#111;box-shadow:0 0 0 3px #fff}
-.pz-sl.l .pz-badge{background:#111;color:#fff}.pz-sl.l .pz-cta{background:#111;color:#fff}.pz-sl.l .pz-more{background:rgba(0,0,0,.06);color:#111;border-color:rgba(0,0,0,.4)}
-.pz-host[data-tone=l]{color:#111}.pz-host[data-tone=l] .pz-dots button{background:rgba(0,0,0,.3)}.pz-host[data-tone=l] .pz-dots button.on{background:#111}
-.pz-host[data-tone=l] .dh-btn{border-color:rgba(0,0,0,.35);color:#111;background:rgba(0,0,0,.06)}.pz-host[data-tone=l] .dh-btn.main{background:#111;color:#fff}
+.pz-sl.l .pz-badge{background:#111;color:#fff}
+.pz-host .dh-btn.main{color:var(--pu-ink)}
 
 /* ===== admin ===== */
 /* ===== ADMIN WORKSPACE (staff + admin). Same tokens, fonts and corner shapes as the rest of the site. ===== */
