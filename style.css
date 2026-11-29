@@ -902,3 +902,32 @@ html[data-scene="city"] .L-fg{background-image:var(--cityfg);background-position
 .hero .cta{letter-spacing:.08em}
 .hero .hero-add{position:absolute;right:4%;bottom:calc(6% + clamp(80px,12vw,130px)*4/3 + 14px);z-index:5;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.28);animation:pop .8s .6s both}
 @media (max-width:800px){.hero .hero-add{bottom:calc(6% + 78px*4/3 + 12px);padding:9px 18px;font-size:13px}}
+
+/* ===== print: order slip fits Letter, Legal and A4 ===== */
+/* page size follows whatever paper the print dialog picks; every side keeps a safe margin so nothing is cut */
+@page{margin:12mm}
+@media print{
+/* screen-only decoration: the blurred glow strips fixed to the left/right edges would be stamped over the sides of every printed page, and the dark colour-scheme would paint the page margins dark */
+html::before,html::after,body::before{display:none!important}
+html,html.adw-lock{color-scheme:light!important;overflow:visible!important;height:auto!important;background:#fff!important}
+body.adp{background:#fff!important;color:#000!important;margin:0!important;padding:0!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;overflow:visible!important}
+/* the slip is always dark-on-white, whatever theme the screen is in, and prints its fills even with "Background graphics" off */
+body.adp #adw{position:static!important;inset:auto!important;display:block;width:100%;max-width:100%;height:auto;overflow:visible;
+--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#999;--soft:#eee;--pu:#000;--pu-ink:#fff;--ok:#146c43;--warn:#7a5200;--bad:#a00;--info:#0a4fb4;
+-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* full width of the printable area, no screen-sized panel (the phone rule would otherwise fix a 92svh height) */
+body.adp .adw-panel{position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;margin:0!important;padding:5mm!important;box-sizing:border-box;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#000!important;display:block!important;overflow:visible!important}
+body.adp #adw-body{display:block;min-height:0;overflow:visible}
+/* one column that can shrink to the paper, so long names or amounts wrap instead of pushing past the edge */
+body.adp .adw-scroll{display:grid!important;grid-template-columns:minmax(0,1fr);overflow:visible!important;height:auto!important;padding:0!important;gap:12px}
+body.adp .adw-scroll>*{min-width:0}
+body.adp .adw-title{color:#000;font-size:28px}
+body.adp .adw-k,body.adp .ad-sec{color:#444}
+body.adp .ad-lines{overflow:visible;border:1px solid #999;border-radius:8px;background:#fff}
+body.adp .ad-li{background:#fff!important;padding:8px 10px;break-inside:avoid;page-break-inside:avoid}
+body.adp .ad-li+.ad-li{border-top:1px solid #bbb}
+body.adp .ad-li .tile{background:#eee!important;width:40px;height:40px}
+body.adp .ad-who2,body.adp .ad-tot,body.adp .steps,body.adp .ad-log li{break-inside:avoid;page-break-inside:avoid}
+body.adp .ad-sec{break-after:avoid;page-break-after:avoid}
+body.adp .pill{background:none!important;color:#000!important;border:1px solid #000}
+}
