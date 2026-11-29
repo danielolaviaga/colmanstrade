@@ -251,7 +251,7 @@ main:has(#hero){overflow-x:visible}
 .L-bg{transform:translate3d(0,calc(var(--p)*var(--hh)*.16*var(--k)),0) scale(calc(1 + var(--p)*.14*var(--k)));transform-origin:50% 60%;animation:bgIn 1.8s cubic-bezier(.2,.7,.2,1) both}
 .L-fg{transform:translate3d(0,calc(12% * (1 - var(--p)*var(--k))),0) scale(calc(1 + var(--p)*.12*var(--k)));transform-origin:50% 100%;animation:fgIn 1.5s cubic-bezier(.2,.8,.2,1) .15s both}
 .hero .t1{transform:translate3d(0,calc(var(--p)*var(--hh)*.38*var(--k)),0) scale(calc(1 + var(--p)*.06*var(--k)))}
-.t1 span{translate:calc((var(--i) - 4.5)*var(--p)*.9vw*var(--k)) calc(sin(calc(var(--i)*.75rad))*var(--p)*22px*var(--k))}
+.t1 span{translate:calc((var(--i) - 3)*var(--p)*.9vw*var(--k)) calc(sin(calc(var(--i)*.75rad))*var(--p)*22px*var(--k))}
 .hero .t2{translate:0 calc(var(--p)*-34px);opacity:calc(1 - var(--p)*3.4)}
 .blurb{translate:-50% calc(var(--p)*-40px);opacity:calc(1 - var(--p)*3.4)}
 @keyframes bgIn{from{scale:1.1;filter:brightness(.35)}}
