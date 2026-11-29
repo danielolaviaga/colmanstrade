@@ -567,19 +567,27 @@ async function rsCopy(quiet){const t=rsGet();if(!rsPick().length||!t)return adNo
 try{await navigator.clipboard.writeText(t);ok=1}catch(e){const a=document.getElementById('rsmsg');if(a){a.focus();a.select();try{ok=document.execCommand('copy')}catch(e2){}}}
 if(!quiet)adNote(ok?'List copied. Paste it into your message.':'Could not copy. Select the message and copy it by hand.');return ok}
 function rsGo(url){const a=document.createElement('a');a.href=url;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+const rsDesk=()=>!(/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)));
+function rsTell(m){adNote(m);clearTimeout(adT);adT=setTimeout(()=>adtoast.classList.remove('on'),8000)}
 async function rsSend(k){const s=rsSup(),msg=rsGet();if(!rsPick().length||!msg)return adNote('Tick at least one item first.');
-if(k==='mail'){const sub='Restock order from Colmans - '+new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}),to=(s.email||'').trim(),
-head=`mailto:${to}?subject=${encodeURIComponent(sub)}`,url=head+'&body='+encodeURIComponent(msg.replace(/\r?\n/g,'\r\n'));
-if(url.length>1900){await rsCopy(1);rsGo(head);return adNote('The list is long, so it was copied. Paste it into the email.')}
-rsGo(url);return adNote(to?'Opening your email app. Press Send there.':'Opening your email app. Pick the supplier there, then press Send.')}
+const sub='Restock order from Colmans - '+new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}),to=(s.email||'').trim(),desk=rsDesk();
+if(k==='gmail'){const g='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(to)+'&su='+encodeURIComponent(sub),u=g+'&body='+encodeURIComponent(msg),long=u.length>6500;
+const w=window.open(long?g:u,'_blank');if(!w)return rsTell('Your browser blocked the Gmail tab. Allow pop-ups for this site, or press Copy.');try{w.opener=null}catch(e){}
+if(long){await rsCopy(1);return rsTell('The list is long, so it was copied. Paste it into the Gmail email.')}
+return rsTell(to?'Gmail is open in a new tab. Check it and press Send there.':'Gmail is open in a new tab. Add the supplier email, then press Send.')}
+if(k==='mail'){const head=`mailto:${to}?subject=${encodeURIComponent(sub)}`,url=head+'&body='+encodeURIComponent(msg.replace(/\r?\n/g,'\r\n'));
+if(url.length>1900){await rsCopy(1);rsGo(head);return rsTell('The list is long, so it was copied. Paste it into the email.')}
+if(desk)await rsCopy(1);rsGo(url);
+return rsTell(desk?'Trying your email app. If nothing opens, this computer has no email app set up. Use Gmail instead, or paste the copied list.':(to?'Opening your email app. Press Send there.':'Opening your email app. Pick the supplier there, then press Send.'))}
+if(desk){const ok=await rsCopy(1);return rsTell(ok?'Texts cannot open from a computer, so the list was copied. Paste it into Viber, Messenger or your phone.':'Texts cannot open from a computer. Press Copy and paste the list into your phone.')}
 const num=(s.phone||'').replace(/[^\d+]/g,'');rsGo(`sms:${num}?&body=${encodeURIComponent(msg)}`);
-adNote(num?'Opening your messages app. Press Send there.':'Opening your messages app. Pick the supplier there, then press Send.')}
+rsTell(num?'Opening your messages app. Press Send there.':'Opening your messages app. Pick the supplier there, then press Send.')}
 DR.rsl=()=>{if(!S.suppliers.length)return{k:'Purchasing',title:'Send restock list',body:`<p class="note">Add a supplier first, then you can send them your list.</p><button class="btn" onclick="adOpen('nsup')">Add a supplier</button>`};
-const body=`<p class="rs-intro">Choose a supplier and the items. The message is written for you. Email and text open your own app with the list filled in, and you press Send there. Copy lets you paste it anywhere.</p>
+const body=`<p class="rs-intro">Choose a supplier and the items. The message is written for you. Open it in Gmail or your email app, or copy it and paste it anywhere. Nothing is sent until you press Send in your own email or messages.</p>
 <label class="ad-f">Supplier<select onchange="rsSupPick(this.value)">${opt(S.suppliers,s=>[s.id,s.name],RS.s)}</select></label><div class="rs-con" id="rscon">${rsCon()}</div>
 <div class="ad-sec">Items</div><div class="ad-lines" id="rslist">${rsRows()}</div><p class="ad-hint" id="rsnote">${rsNote()}</p><div id="rsadd">${rsAddSel()}</div>
-<div class="ad-sec">Message</div><textarea id="rsmsg" class="rs-msg" rows="11" oninput="RS.edited=1;RS.msg=this.value;set_('rscnt',rsCnt())" aria-label="Message to the supplier">${esc(RS.edited?RS.msg:rsText())}</textarea><p class="ad-hint" id="rscnt">${rsCnt()}</p><p class="ad-hint">On a computer, Text message may not open anything. Use Copy, then paste the list into your phone or messaging app.</p>`;
-const foot=`<button class="btn grow" onclick="rsSend('mail')">Email</button><button class="btn grow" onclick="rsSend('sms')">Text message</button><button class="btn ghost grow" onclick="rsCopy()">Copy</button>`;
+<div class="ad-sec">Message</div><textarea id="rsmsg" class="rs-msg" rows="11" oninput="RS.edited=1;RS.msg=this.value;set_('rscnt',rsCnt())" aria-label="Message to the supplier">${esc(RS.edited?RS.msg:rsText())}</textarea><p class="ad-hint" id="rscnt">${rsCnt()}</p><p class="ad-hint">${rsDesk()?'You are on a computer, so use Gmail to open a ready-to-send email in your browser. Texts cannot open from a computer. Press Copy and paste the list into Viber, Messenger or your phone.':'Email and Text open your own app with the list filled in. If nothing opens, press Copy and paste the list.'}</p>`;
+const foot=`${rsDesk()?'<button class="btn grow rs-b" onclick="rsSend(\'gmail\')">Gmail</button>':''}<button class="btn grow rs-b" onclick="rsSend('mail')">${rsDesk()?'Email app':'Email'}</button><button class="btn grow rs-b" onclick="rsSend('sms')">Text message</button><button class="btn ghost grow rs-b" onclick="rsCopy()">Copy</button>`;
 return{k:'Purchasing',title:'Send restock list',body,foot}};
 
 /* ---------- Purchasing page: tick several items or orders, send them in one message ---------- */

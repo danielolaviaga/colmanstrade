@@ -952,3 +952,5 @@ body.adp .pill{background:none!important;color:#000!important;border:1px solid #
 .ad-row.prd.rs-sel{grid-template-columns:22px 46px minmax(0,1fr) auto;grid-template-areas:"c t n p" "c t s a"}
 .ad-row.po.rs-sel{grid-template-columns:22px 46px minmax(0,1fr) auto;grid-template-areas:"c t n p" "c t u m" "c t q a"}
 .ad-row.rs-sel .ad-chk{grid-area:c}}
+
+.adw-foot .rs-b{flex:1 0 auto;min-width:0;white-space:nowrap;padding-inline:12px}
