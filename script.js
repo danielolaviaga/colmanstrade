@@ -658,47 +658,54 @@ function othH(){return `<div class="sec rv oth-hd"><h2>Others</h2><span class="o
 <div class="oth-vp" id="oth-vp" tabindex="0">${OTH.map((o,i)=>`<figure class="oth-s" role="group" aria-roledescription="slide" aria-label="${i+1} of ${OTH.length}"><div class="oth-in"><img src="${POSTER[o.k]}" alt="${esc(o.alt)}" width="1920" height="1080" decoding="async" draggable="false"><a class="oth-hot" href="${othMail(o)}" tabindex="-1" aria-hidden="true" style="left:${o.x.l}%;top:${o.x.t}%;width:${o.x.w}%;height:${o.x.h}%"></a></div></figure>`).join('')}</div>
 <div class="oth-bar"><div class="oth-nav"><button class="oth-arr" type="button" data-oth="-1" aria-label="Previous">‹</button><span class="oth-dots">${OTH.map((o,i)=>`<button type="button" class="oth-dot" data-oth-i="${i}" aria-label="Show: ${esc(o.cta)}"${i?'':' aria-current="true"'}></button>`).join('')}</span><button class="oth-arr" type="button" data-oth="1" aria-label="Next">›</button></div>
 ${OTH.map((o,i)=>`<a class="btn oth-cta" data-cta="${i}" href="${othMail(o)}"${i?' hidden':''}>${o.cta}</a>`).join('')}</div></section>`}
-/* Others: 3D curved carousel. The slides sit on a ring (a cylinder seen from the outside): the middle one faces you, the
-   neighbours curve away and are cropped by the screen edge. `pos` is how far the ring has turned (a float; a whole number
-   means that slide is centred). Arrows, dots, keys, swipe/drag and autoplay only move `pos`; othDraw() lays out from it. */
+/* Others: 3D curved carousel. The cards sit on a ring (a cylinder seen from the outside), so the row bends like a curved band:
+   the middle card faces you and the ones either side tilt away, shrink and are cropped by the screen edge. The posters are repeated
+   round the ring (clones) so two cards show on each side. `pos` is how far the ring has turned (a float; a whole number means
+   that card is centred). Arrows, dots, keys, swipe/drag and autoplay only move `pos`; othDraw() lays everything out from it. */
 const othVp=()=>document.getElementById('oth-vp'),othRM=()=>!!FX.rm.matches,O3={pos:0,raf:0,drag:null,moved:0},
-othN=()=>OTH.length,othWrap=d=>d-othN()*Math.round(d/othN()),othCur=()=>((Math.round(O3.pos)%othN())+othN())%othN();
+othN=()=>OTH.length,othV=()=>othN()*Math.max(1,Math.ceil(6/othN())),othWrapN=(d,n)=>d-n*Math.round(d/n),othWrap=d=>othWrapN(d,othN()),
+othCur=()=>((Math.round(O3.pos)%othN())+othN())%othN();
 /* Card shape. The posters are 16:9 with the logo 29px from the top and the button 75px from the bottom (of 1080), so trimming
-   16px off the top and 48px off the bottom gives a wider, thinner card (1920:1016) without cutting either. Centre card = 70% of the
-   page's content width, at most 52% of the screen and 800px, so the neighbours always peek in. */
+   16px off the top and 48px off the bottom gives a wider, thinner card (1920:1016) without cutting either. Centre card = 66% of the
+   page's content width, at most 46% of the screen and 760px, so the curve and the side cards always show. A = angle between cards,
+   P = viewing distance (smaller = stronger bend). */
 const OTHAR=1920/1016,OTHTOP=16/1920;
-function othMet(v){const sw=v.clientWidth||1,ph=sw<700,cw=(v.parentNode&&v.parentNode.clientWidth)||sw,W=Math.round(ph?sw*.72:Math.min(cw*.7,sw*.52,800)),A=(ph?30:25)*Math.PI/180;
-return{ph,W,H:Math.round(W/OTHAR),top:-W*OTHTOP,A,R:W/(2*Math.tan(A/2))*1.015,P:Math.round(W*(ph?2:1.7))}}
+function othMet(v){const sw=v.clientWidth||1,ph=sw<700,cw=(v.parentNode&&v.parentNode.clientWidth)||sw,W=Math.round(ph?sw*.72:Math.min(cw*.66,sw*.46,760)),A=(ph?26:24)*Math.PI/180;
+return{ph,W,H:Math.round(W/OTHAR),top:-W*OTHTOP,A,R:W/(2*Math.tan(A/2))*1.03,P:Math.round(W*(ph?2:1.8))}}
 function othSync(i){const v=othVp();if(!v||v.dataset.i==i)return;v.dataset.i=i;const r=document.getElementById('oth');
 r.querySelectorAll('.oth-dot').forEach((d,j)=>j===i?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));
 r.querySelectorAll('.oth-cta').forEach((a,j)=>{a.hidden=j!==i})}
-function othDraw(){const v=othVp();if(!v)return;const m=othMet(v),cur=othCur();
-v.style.setProperty('--oth-w',m.W+'px');v.style.setProperty('--oth-h',m.H+'px');v.style.setProperty('--oth-top',m.top.toFixed(1)+'px');v.style.height=(m.H+(m.ph?40:56))+'px';v.style.perspective=m.P+'px';
-v.querySelectorAll('.oth-s').forEach((s,i)=>{const d=othWrap(i-O3.pos),ad=Math.abs(d),th=d*m.A,on=i===cur?'1':'0';
+function othDraw(){const v=othVp();if(!v)return;const m=othMet(v),V=othV(),jc=((Math.round(O3.pos)%V)+V)%V;
+v.style.setProperty('--oth-w',m.W+'px');v.style.setProperty('--oth-h',m.H+'px');v.style.setProperty('--oth-top',m.top.toFixed(1)+'px');
+v.style.height=(m.H+(m.ph?40:56))+'px';v.style.perspective=m.P+'px';
+[...v.children].forEach((s,j)=>{const d=othWrapN(j-O3.pos,V),ad=Math.abs(d),th=d*m.A,on=j===jc?'1':'0',
+op=ad<=2.1?1:Math.max(0,1-(ad-2.1)/.6);s._d=d;
 s.style.transform=`translate3d(${(m.R*Math.sin(th)).toFixed(1)}px,0,${(-m.R*(1-Math.cos(th))).toFixed(1)}px) rotateY(${(th*180/Math.PI).toFixed(2)}deg)`;
-/* fully visible while it is the centre or a neighbour, fades out as it travels round the back (where it wraps to the other side) */
-s.style.opacity=ad<=1?1:Math.max(0,1-(ad-1)/.5).toFixed(3);
-s.style.setProperty('--dim',(Math.min(ad,1)*.5).toFixed(3));
+/* two cards show each side; past that a card fades out as it goes round the back (where it wraps to the other side) */
+s.style.opacity=op.toFixed(3);s.style.visibility=op>.01?'visible':'hidden';
+s.style.setProperty('--dim',(Math.min(ad,2)*.15).toFixed(3));
 s.style.zIndex=100-Math.round(ad*10);
 if(s.dataset.on!==on){s.dataset.on=on;s.setAttribute('aria-hidden',on==='1'?'false':'true')}});
-othSync(cur)}
+othSync(othCur())}
 function othTo(t){const from=O3.pos;cancelAnimationFrame(O3.raf);
 if(othRM()||Math.abs(t-from)<.001){O3.pos=t;othDraw();return}
-const t0=performance.now(),D=640+Math.min(1,Math.abs(t-from))*100,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const t0=performance.now(),D=640+Math.min(2,Math.abs(t-from))*90,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const step=now=>{const k=Math.min(1,(now-t0)/D);O3.pos=from+(t-from)*ease(k);othDraw();if(k<1)O3.raf=requestAnimationFrame(step)};
 O3.raf=requestAnimationFrame(step)}
 const othStep=k=>othTo(Math.round(O3.pos)+k),othShow=i=>{const r=Math.round(O3.pos);othTo(r+othWrap(i-r))};
-function othBoot(){const v=othVp();if(!v||v._o3)return;v._o3=1;O3.pos=0;v.dataset.i='';let lw=0;
-if(window.ResizeObserver)new ResizeObserver(()=>{if(v.clientWidth!==lw){lw=v.clientWidth;othDraw()}}).observe(v);else addEventListener('resize',othDraw);
+function othBoot(){const v=othVp();if(!v||v._o3)return;v._o3=1;O3.pos=0;v.dataset.i='';
+const base=[...v.children],V=othV();for(let j=base.length;j<V;j++)v.appendChild(base[j%base.length].cloneNode(true));
+let lw=0;if(window.ResizeObserver)new ResizeObserver(()=>{if(v.clientWidth!==lw){lw=v.clientWidth;othDraw()}}).observe(v);else addEventListener('resize',othDraw);
 othDraw()}
 {const app=document.getElementById('app');if(app)new MutationObserver(othBoot).observe(app,{childList:true,subtree:true});othBoot()}
 document.addEventListener('click',e=>{if(O3.moved&&e.target.closest&&e.target.closest('#oth-vp')){e.preventDefault();e.stopPropagation();O3.moved=0}},true);
 document.addEventListener('click',e=>{const v=othVp();if(!v)return;const b=e.target.closest&&e.target.closest('[data-oth],[data-oth-i]');
 if(b){v.dataset.stop=1;if(b.dataset.othI!==undefined)othShow(+b.dataset.othI);else othStep(+b.dataset.oth);return}
-const s=e.target.closest&&e.target.closest('.oth-s');if(s&&s.dataset.on!=='1'){v.dataset.stop=1;e.preventDefault();othShow([...v.children].indexOf(s))}});
+/* click a card beside the middle one to bring it to the front */
+const s=e.target.closest&&e.target.closest('.oth-s');if(s&&s.dataset.on!=='1'&&Math.abs(s._d)<2.5){v.dataset.stop=1;e.preventDefault();othTo(Math.round(O3.pos)+Math.round(s._d))}});
 ['pointerdown','touchstart','keydown'].forEach(t=>document.addEventListener(t,e=>{const v=othVp();if(v&&e.target.closest&&e.target.closest('#oth'))v.dataset.stop=1},{passive:true,capture:true}));
 document.addEventListener('keydown',e=>{const v=othVp();if(!v||e.target!==v||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;e.preventDefault();othStep(e.key==='ArrowRight'?1:-1)});
-/* swipe / drag: the ring follows the pointer, then settles on the nearest slide (a quick flick moves one slide) */
+/* swipe / drag: the ring follows the pointer, then settles on the nearest card (a quick flick moves one card) */
 document.addEventListener('pointerdown',e=>{const v=e.target.closest&&e.target.closest('#oth-vp');if(!v||e.button>0)return;cancelAnimationFrame(O3.raf);O3.moved=0;
 O3.drag={id:e.pointerId,x:e.clientX,p:O3.pos,vx:0,lx:e.clientX,lt:performance.now(),step:othMet(v).W*.8,on:0,v}});
 document.addEventListener('pointermove',e=>{const g=O3.drag;if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x;
