@@ -664,10 +664,10 @@ ${OTH.map((o,i)=>`<a class="btn oth-cta" data-cta="${i}" href="${othMail(o)}"${i
 const othVp=()=>document.getElementById('oth-vp'),othRM=()=>!!FX.rm.matches,O3={pos:0,raf:0,drag:null,moved:0},
 othN=()=>OTH.length,othWrap=d=>d-othN()*Math.round(d/othN()),othCur=()=>((Math.round(O3.pos)%othN())+othN())%othN();
 /* Card shape. The posters are 16:9 with the logo 29px from the top and the button 75px from the bottom (of 1080), so trimming
-   16px off the top and 48px off the bottom gives a wider, thinner card (1920:1016) without cutting either. Centre card = 90% of the
-   page's content width, at most 62% of the screen and 1000px, so the neighbours always peek in. */
+   16px off the top and 48px off the bottom gives a wider, thinner card (1920:1016) without cutting either. Centre card = 70% of the
+   page's content width, at most 52% of the screen and 800px, so the neighbours always peek in. */
 const OTHAR=1920/1016,OTHTOP=16/1920;
-function othMet(v){const sw=v.clientWidth||1,ph=sw<700,cw=(v.parentNode&&v.parentNode.clientWidth)||sw,W=Math.round(ph?sw*.8:Math.min(cw*.9,sw*.62,1000)),A=(ph?30:25)*Math.PI/180;
+function othMet(v){const sw=v.clientWidth||1,ph=sw<700,cw=(v.parentNode&&v.parentNode.clientWidth)||sw,W=Math.round(ph?sw*.72:Math.min(cw*.7,sw*.52,800)),A=(ph?30:25)*Math.PI/180;
 return{ph,W,H:Math.round(W/OTHAR),top:-W*OTHTOP,A,R:W/(2*Math.tan(A/2))*1.015,P:Math.round(W*(ph?2:1.7))}}
 function othSync(i){const v=othVp();if(!v||v.dataset.i==i)return;v.dataset.i=i;const r=document.getElementById('oth');
 r.querySelectorAll('.oth-dot').forEach((d,j)=>j===i?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));
