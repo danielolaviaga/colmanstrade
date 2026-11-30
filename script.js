@@ -13,12 +13,15 @@
 window.FX=(()=>{
 const KEY='cm-fx',NAMES=['anim','hero','mouse','snow','glow','art'];
 const PRESETS={
-  full:{anim:1,hero:1,mouse:1,snow:1,glow:1,art:1},
+  full:{anim:1,hero:1,mouse:1,snow:0,glow:1,art:1},
   reduced:{anim:0,hero:0,mouse:0,snow:0,glow:1,art:1},
   minimal:{anim:0,hero:0,mouse:0,snow:0,glow:0,art:0}};
 const subs=[],root=document.documentElement;
 let s={...PRESETS.full};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&typeof r==='object')NAMES.forEach(k=>{if(k in r)s[k]=r[k]?1:0})}catch(e){}
+/* Falling snow is opt-in: off until the visitor switches it on in Settings.
+   Settings saved before this change may still have snow on, so it is cleared once (marker cm-fx-v); later choices are kept. */
+try{if(localStorage.getItem(KEY+'-v')!=='2'){const had=localStorage.getItem(KEY);s.snow=0;localStorage.setItem(KEY+'-v','2');if(had)localStorage.setItem(KEY,JSON.stringify(s))}}catch(e){}
 const apply=()=>{NAMES.forEach(k=>root.setAttribute('data-fx-'+k,s[k]?'1':'0'));subs.forEach(f=>{try{f({...s})}catch(e){}})};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const api={
@@ -1147,10 +1150,10 @@ const ROWS=[
   ['anim','Animations','Entrances, fades, slides and transitions'],
   ['hero','Scroll effects','Parallax and zoom while you scroll'],
   ['mouse','Mouse effects','Cursor glow, 3D tilt and hover lifts'],
-  ['snow','Falling snow','Particles over the hero'],
+  ['snow','Falling snow','Off by default. Particles over the hero'],
   ['glow','Blur & glow','Frosted blur, soft glows and shadows'],
   ['art','Background artwork','Hero scenery and the rough title texture']];
-const PRE=[['full','Full','Everything on'],['reduced','Reduced','No motion'],['minimal','Minimal','Lightest']];
+const PRE=[['full','Full','All on, snow off'],['reduced','Reduced','No motion'],['minimal','Minimal','Lightest']];
 let p=null,open=false;
 /* Demo data: three sizes of sample orders. Picking one replaces the current demo, so it never piles up. Staff and admin only. */
 const DEMOS=[['Demo 1',15],['Demo 2',40],['Demo 3',100]];
