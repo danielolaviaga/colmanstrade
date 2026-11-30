@@ -970,17 +970,21 @@ body.adp .pill{background:none!important;color:#000!important;border:1px solid #
 .brand[role="link"]{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .brand[role="link"]:focus-visible{outline:2px solid var(--pu);outline-offset:6px;border-radius:10px}
 
-/* Others: poster carousel */
+/* Others: 3D curved carousel. script.js (Others block) turns the ring and sets each slide's transform, opacity and --dim. */
 .oth-hd{align-items:baseline;margin-top:6px}
 .oth-sub{color:var(--mute);font-size:14px}
 .oth{margin:14px 0 48px}
-.oth-vp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border-radius:24px}
-.oth-vp::-webkit-scrollbar{display:none}
-.oth-vp:focus-visible{outline:2px solid var(--pu);outline-offset:4px}
-.oth-s{position:relative;flex:0 0 100%;margin:0;aspect-ratio:16/9;scroll-snap-align:start;scroll-snap-stop:always;background:#0b0b0b;border-radius:24px;overflow:hidden}
+.oth-vp{position:relative;width:100vw;margin-inline:calc(50% - 50vw);height:clamp(260px,40vw,560px);overflow:hidden;perspective:1400px;perspective-origin:50% 50%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.oth-vp.drag{cursor:grabbing}
+.oth-vp:focus-visible{outline:2px solid var(--pu);outline-offset:-4px}
+.oth-s{position:absolute;left:50%;top:50%;width:var(--oth-w,56%);height:var(--oth-h,30%);margin:calc(var(--oth-h,30%) * -.5) 0 0 calc(var(--oth-w,56%) * -.5);border-radius:22px;overflow:hidden;background:#0b0b0b;backface-visibility:hidden;will-change:transform,opacity;box-shadow:0 34px 60px -30px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.07)}
+.oth-s::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--dim,0);pointer-events:none}
+/* the poster (16:9) sits inside the thinner card, nudged up so the empty strip under the button is what gets trimmed */
+.oth-in{position:absolute;left:0;top:var(--oth-top,0);width:100%;aspect-ratio:16/9}
 .oth-s img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
 .oth-hot{position:absolute;display:block;border-radius:3px;cursor:pointer;transition:background .2s}
 .oth-hot:hover{background:rgba(120,120,120,.18)}
+.oth-s:not([data-on="1"]) .oth-hot{pointer-events:none}
 .oth-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px}
 .oth-nav{display:flex;align-items:center;gap:14px}
 .oth-arr{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:24px;line-height:1;padding:0 0 3px;cursor:pointer;transition:border-color .2s}
@@ -991,4 +995,4 @@ body.adp .pill{background:none!important;color:#000!important;border:1px solid #
 .oth-dot[aria-current]{width:28px;background:var(--pu)}
 .oth-cta{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
 .oth-cta[hidden]{display:none}
-@media (max-width:700px){.oth-vp,.oth-s{border-radius:16px}.oth-bar{justify-content:center}.oth-cta{width:100%}}
+@media (max-width:700px){.oth-s{border-radius:14px}.oth-bar{justify-content:center}.oth-cta{width:100%}}
