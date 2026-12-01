@@ -996,3 +996,34 @@ body.adp .pill{background:none!important;color:#000!important;border:1px solid #
 .oth-cta{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
 .oth-cta[hidden]{display:none}
 @media (max-width:700px){.oth-s{border-radius:14px}.oth-bar{justify-content:center}.oth-cta{width:100%}}
+/* Featured category cards */
+.pc.fcat .tile img{padding:10%}
+.pc.fcat .tile::after{content:"Shop now"}
+.pc.fcat .add{font-size:24px;padding-bottom:3px}
+.pc.fcat:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* Order status dropdown (admin and staff) */
+.ad-st{padding:7px 30px 7px 12px;font-size:13px;font-weight:600;cursor:pointer;min-width:0;max-width:100%}
+.ad-act .ad-st{width:100%;max-width:142px}
+.ad-bc .ad-st.wide{width:100%;margin-top:2px}
+.ad-stl{flex:1 1 190px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.ad-stl .ad-st{flex:1}
+.ad-bulk .ad-st{padding:8px 30px 8px 14px}
+/* Cart: tick the items to order now, the rest stay saved */
+.csel{display:flex;align-items:center;gap:8px;cursor:pointer}
+.csel input{width:18px;height:18px;padding:0;margin:0;border-radius:5px;accent-color:var(--pu);cursor:pointer;flex:none}
+.csall{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.csall small{margin-left:auto}
+.line.defer>:not(.csel){opacity:.5}
+.csn{font-size:13px;margin:10px 0 0}
+/* Product images and delete (admin) */
+.ad-up{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center}
+.ad-upv{height:96px;border-radius:16px;border:1px solid var(--line);overflow:hidden;font-size:11px;color:var(--mute);text-align:center}
+.ad-upv img{width:100%;height:100%;object-fit:contain}
+.ad-upa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
+.ad-up .ad-upa{margin:0}
+.ad-upa small{flex:1 1 100%}
+.ad-upl{position:relative;cursor:pointer}
+.ad-upl:focus-within{outline:2px solid var(--pu);outline-offset:2px}
+.ad-file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;padding:0;border:0}
+.ad-dr{display:flex;gap:8px;flex-wrap:wrap}
+.ad-del{width:100%}
